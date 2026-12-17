@@ -1,6 +1,21 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft } from "./ChevronLeft";
 import { ChevronRight } from "./ChevronRight";
+
+const SNAP = "transform 280ms cubic-bezier(0.22, 0.61, 0.36, 1)";
+
+type Drag = {
+	id: number;
+	x: number;
+	y: number;
+	dx: number;
+	/** Set once the finger has moved: "x" is a swipe, "y" is the page scrolling. */
+	lock: "x" | "y" | null;
+	lastX: number;
+	lastT: number;
+	/** Horizontal speed in px/ms, for flicks. */
+	vx: number;
+};
 
 export function ImageCarousel({
 	images,
@@ -15,28 +30,86 @@ export function ImageCarousel({
 	eager?: boolean;
 }) {
 	const [index, setIndex] = useState(0);
-	const [deltaX, setDeltaX] = useState(0);
-	const startX = useRef(0);
+	const indexRef = useRef(index);
+	indexRef.current = index;
+	const trackRef = useRef<HTMLDivElement>(null);
+	const drag = useRef<Drag | null>(null);
 	const swiped = useRef(false);
+	const mounted = useRef(false);
 
-	const onTouchStart = (e: React.TouchEvent) => {
-		startX.current = e.touches[0].clientX;
+	// The strip is moved straight on the DOM: a finger drag must not re-render
+	// the component on every move.
+	const place = (dx: number, animate: boolean) => {
+		const track = trackRef.current;
+		if (!track) return;
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		track.style.transition = animate && !reduced ? SNAP : "none";
+		track.style.transform = `translate3d(calc(${-indexRef.current * 100}% + ${dx}px), 0, 0)`;
+	};
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: place reads the index from its ref
+	useLayoutEffect(() => {
+		place(0, mounted.current);
+		mounted.current = true;
+	}, [index]);
+
+	// Touch only: the page keeps scrolling vertically (touch-action: pan-y) and a
+	// swipe is taken only once the finger clearly moves sideways.
+	const onPointerDown = (e: React.PointerEvent) => {
+		if (e.pointerType === "mouse") return;
 		swiped.current = false;
+		drag.current = {
+			id: e.pointerId,
+			x: e.clientX,
+			y: e.clientY,
+			dx: 0,
+			lock: null,
+			lastX: e.clientX,
+			lastT: e.timeStamp,
+			vx: 0,
+		};
 	};
 
-	const onTouchMove = (e: React.TouchEvent) => {
-		setDeltaX(e.touches[0].clientX - startX.current);
-	};
-
-	const onTouchEnd = () => {
-		if (deltaX < -50) {
-			setIndex((i) => (i + 1) % images.length);
-			swiped.current = true;
-		} else if (deltaX > 50) {
-			setIndex((i) => (i - 1 + images.length) % images.length);
-			swiped.current = true;
+	const onPointerMove = (e: React.PointerEvent) => {
+		const d = drag.current;
+		if (!d || d.id !== e.pointerId) return;
+		const dx = e.clientX - d.x;
+		const dy = e.clientY - d.y;
+		if (!d.lock) {
+			if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+			d.lock = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+			if (d.lock === "x") (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 		}
-		setDeltaX(0);
+		if (d.lock !== "x") return;
+		const dt = e.timeStamp - d.lastT;
+		if (dt > 0) d.vx = 0.8 * ((e.clientX - d.lastX) / dt) + 0.2 * d.vx;
+		d.lastX = e.clientX;
+		d.lastT = e.timeStamp;
+		d.dx = dx;
+		place(dx, false);
+	};
+
+	const onPointerUp = (e: React.PointerEvent) => {
+		const d = drag.current;
+		if (!d || d.id !== e.pointerId) return;
+		drag.current = null;
+		if (d.lock !== "x") return;
+		swiped.current = true;
+		const width = trackRef.current?.clientWidth ?? 1;
+		const flick = Math.abs(d.vx) > 0.4 && Math.sign(d.vx) === Math.sign(d.dx);
+		if (Math.abs(d.dx) > width * 0.2 || (flick && Math.abs(d.dx) > 16)) {
+			const step = d.dx < 0 ? 1 : -1;
+			setIndex((i) => (i + step + images.length) % images.length);
+		} else {
+			place(0, true);
+		}
+	};
+
+	const onPointerCancel = (e: React.PointerEvent) => {
+		const d = drag.current;
+		if (!d || d.id !== e.pointerId) return;
+		drag.current = null;
+		if (d.lock === "x") place(0, true);
 	};
 
 	return (
@@ -44,11 +117,12 @@ export function ImageCarousel({
 			className={`relative bg-stone-200 dark:bg-stone-800 group/carousel overflow-hidden ${className}`}
 		>
 			<div
-				className={`flex h-full ${deltaX === 0 ? "transition-transform duration-500 ease-out motion-reduce:transition-none" : ""}`}
-				style={{ transform: `translateX(calc(-${index * 100}% + ${deltaX}px))` }}
-				onTouchStart={onTouchStart}
-				onTouchMove={onTouchMove}
-				onTouchEnd={onTouchEnd}
+				ref={trackRef}
+				className="flex h-full touch-pan-y will-change-transform"
+				onPointerDown={onPointerDown}
+				onPointerMove={onPointerMove}
+				onPointerUp={onPointerUp}
+				onPointerCancel={onPointerCancel}
 			>
 				{images.map((src, i) => (
 					<button
