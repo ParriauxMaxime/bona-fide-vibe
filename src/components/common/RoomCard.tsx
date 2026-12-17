@@ -107,11 +107,11 @@ export function RoomCard({
 
 				<ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.9375rem] font-medium text-stone-700 dark:text-stone-200">
 					<li className="inline-flex items-center gap-2">
-						<People className="w-[1.125rem] h-[1.125rem] text-orange-600 dark:text-amber-400" />
+						<People className="w-[1.125rem] h-[1.125rem] text-orange-600 dark:text-orange-400" />
 						{room.capacity} personnes
 					</li>
 					<li className="inline-flex items-center gap-2">
-						<Area className="w-[1.125rem] h-[1.125rem] text-orange-600 dark:text-amber-400" />
+						<Area className="w-[1.125rem] h-[1.125rem] text-orange-600 dark:text-orange-400" />
 						{room.surface}&nbsp;m²
 					</li>
 				</ul>
@@ -145,7 +145,7 @@ export function RoomCard({
 							rel="noopener noreferrer"
 							className="btn btn-solid !justify-start !px-4 py-2.5 text-left text-[0.9375rem] leading-snug"
 						>
-							<Download className="w-5 h-5 shrink-0 text-orange-600 dark:text-amber-400" />
+							<Download className="w-5 h-5 shrink-0 text-orange-600 dark:text-orange-400" />
 							<span className="grow">{contract.label}</span>
 							<span className="shrink-0 text-[0.6875rem] font-bold tracking-wider text-stone-500 dark:text-stone-300">
 								PDF

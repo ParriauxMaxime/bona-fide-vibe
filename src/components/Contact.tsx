@@ -100,7 +100,7 @@ function ContactLink({
 			className={`btn ${primary ? "btn-primary" : "btn-solid"} group/link !justify-start !gap-4 !p-3.5 sm:!p-4 !rounded-2xl text-left`}
 		>
 			<span
-				className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center ${primary ? "bg-white/20 text-white" : "bg-orange-100 text-orange-700 dark:bg-stone-900/60 dark:text-amber-400"}`}
+				className={`shrink-0 w-11 h-11 rounded-full flex items-center justify-center ${primary ? "bg-white/20 text-white" : "bg-orange-100 text-orange-700 dark:bg-stone-900/60 dark:text-orange-400"}`}
 			>
 				{icon}
 			</span>
@@ -177,7 +177,13 @@ export function Contact() {
 							icon={<Mail className="w-5 h-5" />}
 							label="E-mail"
 						>
-							<span className="text-[0.9375rem] sm:text-base font-medium">{owner.email}</span>
+							{/* One line, cut with an ellipsis on narrow screens: the link opens the mail app anyway */}
+							<span
+								className="block truncate text-[0.9375rem] sm:text-base font-medium"
+								title={owner.email}
+							>
+								{owner.email}
+							</span>
 						</ContactLink>
 
 						<ContactLink
@@ -186,8 +192,15 @@ export function Contact() {
 							icon={<MapPin className="w-5 h-5" />}
 							label="Adresse"
 						>
-							<span className="font-medium">
-								{building.address}, {building.postalCode} {building.city}
+							{/* Phones: street on one line, postal code and town on the next; one line from sm up */}
+							<span className="font-medium flex flex-col sm:block">
+								<span>
+									{building.address}
+									<span className="hidden sm:inline">,</span>
+								</span>{" "}
+								<span>
+									{building.postalCode} {building.city}
+								</span>
 							</span>
 						</ContactLink>
 					</div>
