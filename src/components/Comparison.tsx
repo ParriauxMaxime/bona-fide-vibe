@@ -1,7 +1,8 @@
 import pricing from "../data/pricing.json";
 import { SectionTitle } from "./common";
 
-function formatPrice(value: number) {
+function formatPrice(value: number | null) {
+	if (value === null) return "—";
 	return `${value.toLocaleString("fr-FR")}\u00a0€`;
 }
 

@@ -4,7 +4,7 @@
 		"name": "Petite salle",
 		"capacity": 25,
 		"surface": 41,
-		"price": 80,
+		"price": 90,
 		"description": "Idéale pour les réunions, petites fêtes de famille ou ateliers. Équipée d'une kitchenette incluant la vaisselle",
 		"amenities": [],
 		"images": ["/media/small/1.webp", "/media/small/2.webp", "/media/small/3.webp"]
@@ -32,7 +32,7 @@
 		"name": "Grande salle",
 		"capacity": 150,
 		"surface": 215,
-		"price": 210,
+		"price": 315,
 		"description": "Notre plus grande salle pour vos mariages, baptêmes, banquets et événements d'envergure.",
 		"amenities": [],
 		"images": [

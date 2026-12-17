@@ -1,26 +1,26 @@
 {
-	"effectiveDate": "01/01/2026",
+	"effectiveDate": "01/01/2027",
 	"rows": [
 		{
-			"duration": "1/2 journée ou réception funéraire",
-			"large": 210,
+			"duration": "1/2 journée, 2 h ou réception funéraire",
+			"large": null,
 			"medium": 190,
-			"small": 80,
-			"observations": "Hors week-end"
+			"small": 90,
+			"observations": "Hors week-end.\nGrande salle : pas de location à la 1/2 journée"
 		},
 		{
 			"duration": "1 jour",
-			"large": 300,
-			"medium": 250,
-			"small": 150,
-			"observations": "De 9 h le matin au lendemain 9 h"
+			"large": 315,
+			"medium": 275,
+			"small": 160,
+			"observations": "Du lundi au vendredi, de 9 h le matin au lendemain 9 h"
 		},
 		{
 			"duration": "2 jours ou week-end",
-			"large": 400,
-			"medium": 300,
-			"small": 200,
-			"observations": "Du vendredi 9 h au lundi 9 h.\n Pour les mariages : du vendredi 9 h au lundi 14 h"
+			"large": 430,
+			"medium": 330,
+			"small": 215,
+			"observations": "Du vendredi 9 h au lundi 9 h.\n Pour les mariages : du vendredi 9 h au lundi 14 h.\nUn seul jour le samedi ou le dimanche : tarif week-end"
 		}
 	],
 	"footnote": "Pour les festivités du Nouvel An, les tarifs seront doublés"
