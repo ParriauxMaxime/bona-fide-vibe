@@ -2,6 +2,339 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+	/* System serifs only (no web font to download): warm, bookish headings. */
+	--font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L",
+		P052, Georgia, ui-serif, serif;
+}
+
+/* ---------------------------------------------------------------- tokens */
+
+:root {
+	--page-from: #fcfaf6;
+	--page-to: #f1e9de;
+	--dot: rgb(87 83 78 / 0.3);
+	--ring: rgb(120 113 108 / 0.2);
+	--grain-opacity: 0.05;
+
+	--glass-top: rgb(255 255 255 / 0.74);
+	--glass-bottom: rgb(255 255 255 / 0.52);
+	--glass-edge-hi: rgb(255 255 255 / 1);
+	--glass-edge-mid: rgb(255 255 255 / 0.5);
+	--glass-edge-lo: rgb(255 255 255 / 0.8);
+	--glass-inset: inset 0 1px 0 rgb(255 255 255 / 0.9);
+	--glass-shadow: 0 34px 70px -36px rgb(87 60 30 / 0.4), 0 10px 26px -16px rgb(87 60 30 / 0.22);
+	--glass-sheen: rgb(255 255 255 / 0.55);
+	--glass-streak: rgb(255 255 255 / 0.4);
+	--header-shadow: rgb(87 60 30 / 0.3);
+
+	--light-ember: 234 88 12;
+	--light-amber: 245 158 11;
+	--light-rose: 225 29 72;
+	--light-strength: 0.55;
+}
+
+.dark {
+	--page-from: #1c1917;
+	--page-to: #0f0c0a;
+	--dot: rgb(255 255 255 / 0.16);
+	--ring: rgb(255 237 213 / 0.1);
+	--grain-opacity: 0.07;
+
+	/* Smoked: a dark, slightly warm tint that gets denser towards the bottom. */
+	--glass-top: rgb(48 42 38 / 0.52);
+	--glass-bottom: rgb(14 11 9 / 0.7);
+	--glass-edge-hi: rgb(255 255 255 / 0.34);
+	--glass-edge-mid: rgb(255 255 255 / 0.05);
+	--glass-edge-lo: rgb(255 255 255 / 0.14);
+	--glass-inset: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.45);
+	--glass-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 40px 90px -36px rgb(0 0 0 / 0.85), 0 12px 28px
+		-14px rgb(0 0 0 / 0.55);
+	--glass-sheen: rgb(255 255 255 / 0.075);
+	--glass-streak: rgb(255 255 255 / 0.055);
+	--header-shadow: rgb(0 0 0 / 0.6);
+
+	--light-ember: 234 88 12;
+	--light-amber: 245 158 11;
+	--light-rose: 190 60 80;
+	--light-strength: 1;
+}
+
+/* ------------------------------------------------------------------ base */
+
 html {
 	scroll-behavior: smooth;
+	/* Room for the fixed glass header when jumping to #salles, #tarifs or #contact */
+	scroll-padding-top: 6rem;
+	background: var(--page-to);
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+	outline: 3px solid #fb923c;
+	outline-offset: 3px;
+	border-radius: 0.5rem;
+}
+
+::selection {
+	background: rgb(234 88 12 / 0.4);
+}
+
+.page-clip {
+	overflow: hidden;
+	/* clip does not create a scroll container, so anchors and focus never scroll the wrapper */
+	overflow: clip;
+}
+
+/* -------------------------------------------------------------- backdrop */
+
+.backdrop-base {
+	background: linear-gradient(180deg, var(--page-from), var(--page-to));
+}
+
+.backdrop-dots {
+	background-image: radial-gradient(circle at 1.5px 1.5px, var(--dot) 1.25px, transparent 1.75px);
+	background-size: 28px 28px;
+}
+
+.grain {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	opacity: var(--grain-opacity);
+}
+
+/* Soft light: a radial gradient, so no blur filter to pay for on scroll. */
+.light {
+	border-radius: 9999px;
+	background: radial-gradient(
+		closest-side,
+		rgb(var(--l) / calc(0.9 * var(--light-strength))),
+		rgb(var(--l) / calc(0.5 * var(--light-strength))) 36%,
+		rgb(var(--l) / calc(0.14 * var(--light-strength))) 70%,
+		rgb(var(--l) / 0)
+	);
+}
+.light-ember {
+	--l: var(--light-ember);
+}
+.light-amber {
+	--l: var(--light-amber);
+}
+.light-rose {
+	--l: var(--light-rose);
+}
+
+/* Thin concentric rings, a quiet nod to a rose window. Crisp, so their drift
+   reads as parallax and they visibly frost when they pass behind glass. */
+.rosace {
+	border-radius: 9999px;
+	border: 1px solid var(--ring);
+}
+.rosace::before,
+.rosace::after {
+	content: "";
+	position: absolute;
+	border-radius: inherit;
+	border: 1px solid var(--ring);
+}
+.rosace::before {
+	inset: 9%;
+}
+.rosace::after {
+	inset: 27%;
+	border-style: dashed;
+}
+
+/* ----------------------------------------------------------------- glass */
+
+.glass {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+	-webkit-backdrop-filter: blur(26px) saturate(150%);
+	backdrop-filter: blur(26px) saturate(150%);
+	box-shadow: var(--glass-inset), var(--glass-shadow);
+}
+
+/* Edge of the pane: a 1px gradient rim, bright where the light comes from
+   (top left), almost gone on the sides, picked up again bottom right. */
+.glass::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	padding: 1px;
+	border-radius: inherit;
+	background: linear-gradient(
+		150deg,
+		var(--glass-edge-hi),
+		var(--glass-edge-mid) 28%,
+		var(--glass-edge-mid) 68%,
+		var(--glass-edge-lo)
+	);
+	-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	pointer-events: none;
+}
+
+/* Light falling on the top of the pane */
+.glass-sheen {
+	background: radial-gradient(120% 100% at 0% 0%, var(--glass-sheen), transparent 60%),
+		linear-gradient(180deg, var(--glass-sheen), transparent 70%);
+}
+
+/* A reflection that slides across the pane while scrolling */
+.glass-streak {
+	background: linear-gradient(
+		180deg,
+		transparent,
+		var(--glass-streak) 42%,
+		var(--glass-streak) 58%,
+		transparent
+	);
+	rotate: -14deg;
+}
+
+/* Header: same glass, full width, denser once the page has scrolled under it. */
+.header-glass {
+	background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+	-webkit-backdrop-filter: blur(22px) saturate(150%);
+	backdrop-filter: blur(22px) saturate(150%);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+	transition: box-shadow 0.4s ease;
+}
+.header-glass::before {
+	/* extra tint that fades in on scroll, so text passing under stays quiet */
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--page-to);
+	opacity: 0;
+	transition: opacity 0.4s ease;
+	pointer-events: none;
+}
+.header-glass::after {
+	/* bottom edge: a hairline that glows towards the middle */
+	content: "";
+	position: absolute;
+	inset: auto 0 0 0;
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		var(--glass-edge-mid),
+		var(--glass-edge-hi) 50%,
+		var(--glass-edge-mid)
+	);
+	opacity: 0.7;
+	pointer-events: none;
+}
+.header-glass[data-scrolled="true"] {
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -22px var(--header-shadow);
+}
+.header-glass[data-scrolled="true"]::before {
+	opacity: 0.35;
+}
+
+/* -------------------------------------------------------------- controls */
+/* Glass is for surfaces. Anything you can press is solid. */
+
+@layer components {
+	.btn {
+		@apply inline-flex items-center justify-center gap-2.5 rounded-xl px-5 text-base font-semibold cursor-pointer select-none;
+		min-height: 3rem;
+		transition: background-color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease, scale 0.12s
+			ease;
+	}
+	.btn:hover {
+		translate: 0 -1px;
+	}
+	.btn:active {
+		translate: 0 0;
+		scale: 0.98;
+	}
+
+	.btn-primary {
+		@apply bg-orange-700 text-white;
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 10px 22px
+			-10px rgb(194 65 12 / 0.75);
+	}
+	.btn-primary:hover {
+		@apply bg-orange-600;
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 14px 28px
+			-10px rgb(234 88 12 / 0.75);
+	}
+
+	.btn-solid {
+		@apply bg-white text-stone-800 dark:bg-stone-700 dark:text-white;
+		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(120 113 108 / 0.35), 0
+			8px 18px -10px rgb(0 0 0 / 0.5);
+	}
+	.btn-solid:hover {
+		@apply bg-stone-50 dark:bg-stone-600;
+	}
+
+	/* Round control sitting on a photo */
+	.btn-photo {
+		@apply inline-flex items-center justify-center rounded-full bg-white text-stone-900 cursor-pointer;
+		box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.08);
+		transition: scale 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+	}
+	.btn-photo:hover {
+		scale: 1.08;
+	}
+	.btn-photo:active {
+		scale: 0.96;
+	}
+}
+
+/* ---------------------------------------------------------------- motion */
+
+[data-reveal] {
+	transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.8s
+		cubic-bezier(0.2, 0.7, 0.2, 1);
+	transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal].reveal-pending {
+	opacity: 0;
+	translate: 0 22px;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		translate: 0 18px;
+	}
+}
+.rise {
+	animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+	animation-delay: var(--rise-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	.rise {
+		animation: none;
+	}
+	[data-reveal],
+	.btn,
+	.btn-photo {
+		transition: none;
+	}
+	[data-reveal].reveal-pending {
+		opacity: 1;
+		translate: none;
+	}
+	.btn:hover,
+	.btn-photo:hover {
+		translate: none;
+		scale: none;
+	}
 }

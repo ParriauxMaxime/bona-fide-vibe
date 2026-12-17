@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft } from "./ChevronLeft";
 import { ChevronRight } from "./ChevronRight";
 
@@ -50,7 +51,9 @@ export function Lightbox({
 		};
 	}, [images.length, onClose]);
 
-	return (
+	// Portal to <body>: the sections give their content a z-index, which would
+	// otherwise trap the lightbox under the sticky glass header.
+	return createPortal(
 		<div
 			className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center cursor-pointer"
 			onClick={onClose}
@@ -66,7 +69,7 @@ export function Lightbox({
 				role="presentation"
 			>
 				<div
-					className={`flex h-full ${deltaX === 0 ? "transition-transform duration-300 ease-in-out" : ""}`}
+					className={`flex h-full ${deltaX === 0 ? "transition-transform duration-300 ease-in-out motion-reduce:transition-none" : ""}`}
 					style={{ transform: `translateX(calc(-${index * 100}% + ${deltaX}px))` }}
 					onTouchStart={onTouchStart}
 					onTouchMove={onTouchMove}
@@ -93,12 +96,12 @@ export function Lightbox({
 					e.stopPropagation();
 					onClose();
 				}}
-				className="absolute top-4 right-4 text-white/80 hover:text-white p-2 cursor-pointer"
+				className="btn-photo absolute top-4 right-4 w-12 h-12"
 				aria-label="Fermer"
 			>
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
-					className="h-8 w-8"
+					className="h-6 w-6"
 					fill="none"
 					viewBox="0 0 24 24"
 					stroke="currentColor"
@@ -118,10 +121,10 @@ export function Lightbox({
 					e.stopPropagation();
 					setIndex((i) => (i - 1 + images.length) % images.length);
 				}}
-				className="absolute left-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2 cursor-pointer"
+				className="btn-photo absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-12 h-12"
 				aria-label="Image précédente"
 			>
-				<ChevronLeft className="h-10 w-10" />
+				<ChevronLeft className="h-6 w-6" />
 			</button>
 			<button
 				type="button"
@@ -129,14 +132,15 @@ export function Lightbox({
 					e.stopPropagation();
 					setIndex((i) => (i + 1) % images.length);
 				}}
-				className="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white p-2 cursor-pointer"
+				className="btn-photo absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-12 h-12"
 				aria-label="Image suivante"
 			>
-				<ChevronRight className="h-10 w-10" />
+				<ChevronRight className="h-6 w-6" />
 			</button>
-			<div className="absolute bottom-4 text-white/80 text-sm">
+			<div className="absolute bottom-4 px-3 py-1 rounded-full bg-black/60 text-white text-sm font-medium tabular-nums">
 				{index + 1} / {images.length}
 			</div>
-		</div>
+		</div>,
+		document.body,
 	);
 }
