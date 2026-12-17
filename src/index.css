@@ -241,6 +241,28 @@ body {
 	opacity: 0.35;
 }
 
+/* Phones and tablets: the blur is redone on every frame while the page
+   scrolls, and its cost grows with the radius. A smaller radius without the
+   extra saturate pass, a denser tint to keep the smoked look, and no
+   reflection streak keep long scrolls (e.g. the jump to #contact) smooth. */
+@media (pointer: coarse) {
+	.glass {
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
+	}
+	.header-glass {
+		-webkit-backdrop-filter: blur(12px);
+		backdrop-filter: blur(12px);
+	}
+	.dark .glass {
+		--glass-top: rgb(48 42 38 / 0.62);
+		--glass-bottom: rgb(14 11 9 / 0.78);
+	}
+	.glass-streak {
+		display: none;
+	}
+}
+
 /* -------------------------------------------------------------- controls */
 /* Glass is for surfaces. Anything you can press is solid. */
 

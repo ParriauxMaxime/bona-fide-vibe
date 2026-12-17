@@ -65,13 +65,32 @@ export function usePageMotion() {
 			}
 		}
 
+		// An in-page link (header "Contact", "Voir les salles"...) scrolls past whole
+		// sections in one go: show their blocks at once instead of fading each one
+		// in mid-flight, which would add work to every frame of that scroll.
+		const revealAll = (event: MouseEvent) => {
+			if (!(event.target as Element | null)?.closest?.('a[href^="#"]')) return;
+			for (const el of document.querySelectorAll<HTMLElement>(".reveal-pending")) {
+				el.style.transition = "none";
+				el.classList.remove("reveal-pending");
+				revealer.unobserve(el);
+			}
+		};
+		document.addEventListener("click", revealAll);
+
 		// --- parallax
+		// On touch screens the full-screen dot grid stays still: moving it under
+		// every glass pane forces each blur to be redone. Lights and rings still move.
+		const touch = window.matchMedia("(pointer: coarse)").matches;
 		let layers: Layer[] = [];
 		let frame = 0;
 
 		const measure = () => {
 			const previous = new Map(layers.map((layer) => [layer.el, layer.shift]));
-			layers = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]")).map((el) => {
+			const found = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]")).filter(
+				(el) => !(touch && el.dataset.parallaxMode === "tile"),
+			);
+			layers = found.map((el) => {
 				const shift = previous.get(el) ?? 0;
 				const rect = el.getBoundingClientRect();
 				return {
@@ -120,6 +139,7 @@ export function usePageMotion() {
 		window.addEventListener("resize", remeasure, { passive: true });
 
 		return () => {
+			document.removeEventListener("click", revealAll);
 			revealer.disconnect();
 			resizer.disconnect();
 			window.removeEventListener("scroll", schedule);
