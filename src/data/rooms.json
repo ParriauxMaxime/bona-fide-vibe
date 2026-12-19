@@ -7,7 +7,8 @@
 		"price": 90,
 		"description": "Idéale pour les réunions, petites fêtes de famille ou ateliers. Équipée d'une kitchenette incluant la vaisselle",
 		"amenities": [],
-		"images": ["/media/small/1.webp", "/media/small/2.webp", "/media/small/3.webp"]
+		"images": ["/media/small/1.webp", "/media/small/2.webp", "/media/small/3.webp"],
+		"contracts": [{ "file": "contrat-petite-salle-2027.pdf", "label": "Contrat de location" }]
 	},
 	{
 		"id": "medium",
@@ -23,8 +24,12 @@
 			"/media/medium/3.webp",
 			"/media/medium/4.webp"
 		],
-		"extraContracts": [
-			{ "file": "funeral-contract.pdf", "label": "Contrat de location pour réception funéraire" }
+		"contracts": [
+			{ "file": "contrat-moyenne-salle-2027.pdf", "label": "Contrat de location" },
+			{
+				"file": "contrat-reception-funeraire-2027.pdf",
+				"label": "Contrat de location pour réception funéraire"
+			}
 		]
 	},
 	{
@@ -41,6 +46,7 @@
 			"/media/large/3.webp",
 			"/media/large/4.webp",
 			"/media/large/5.webp"
-		]
+		],
+		"contracts": [{ "file": "contrat-grande-salle-2027.pdf", "label": "Contrat de location" }]
 	}
 ]

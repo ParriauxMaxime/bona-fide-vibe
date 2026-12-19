@@ -134,10 +134,9 @@ export function RoomCard({
 				)}
 
 				<div className="flex flex-col gap-2.5 mt-auto pt-6">
-					{[
-						{ file: "contract.pdf", label: "Contrat de location" },
-						...(room.extraContracts ?? []),
-					].map((contract) => (
+					{/* The year is in the file name: a new contract gets a new URL, so no browser
+					    or Downloads folder can serve last year's copy in its place. */}
+					{room.contracts.map((contract) => (
 						<a
 							key={contract.file}
 							href={`${__PUBLIC_PATH__}media/${room.id}/${contract.file}`}
